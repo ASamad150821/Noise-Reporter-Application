@@ -1,60 +1,71 @@
 import express from 'express';
-import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { randomUUID } from 'crypto';
 import { resolve } from 'path';
 import { reportSchema, updateReportSchema } from "../src/schemas/yourDetails";
 import { ZodError } from 'zod';
 import { Report } from "../src/schemas/yourDetails"
 import { ReportUpdate } from '../src/schemas/yourDetails';
+import { DatabaseSync } from 'node:sqlite';
 
 const app = express();
 app.use(express.json());
 
-const DB_PATH = resolve(process.env.REPORTS_DB_PATH ?? 'server/reports.json');
+const DB_PATH = resolve(process.env.REPORTS_DB_PATH ?? 'server/reports.db');
+const db = new DatabaseSync(DB_PATH);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS reports (
+    caseReference TEXT PRIMARY KEY,
+    firstName     TEXT NOT NULL,
+    lastName      TEXT NOT NULL,
+    email         TEXT NOT NULL,
+    noiseType     TEXT NOT NULL,
+    howLong       TEXT NOT NULL,
+    description   TEXT NOT NULL,
+    submittedAt   TEXT NOT NULL
+  )
+`);
 
 function loadReports(): Report[] {
-    if(!existsSync(DB_PATH)) {
-        return [];
-    }
-
-    return JSON.parse(readFileSync(DB_PATH, 'utf-8'));
+    return db.prepare('SELECT * FROM reports ORDER BY submittedAt').all() as Report[];
 }
 
-function saveReports(reports: object[]) {
-    writeFileSync(DB_PATH, JSON.stringify(reports, null, 2))
-};
-
-function loadReport(reportID: string) : Report | undefined {
-    
-    const records = loadReports();
-    const record = records.find((record) => record.caseReference === reportID);
-    return record;
+function insertReport(report: Report) {
+    db.prepare(`
+        INSERT INTO reports (caseReference, firstName, lastName, email, noiseType, howLong, description, submittedAt)
+        VALUES (:caseReference, :firstName, :lastName, :email, :noiseType, :howLong, :description, :submittedAt)
+    `).run(report);
 }
 
-function removeReport(reportID: string) : boolean {
-    const records = loadReports();
-    const recordIndex = records.findIndex((record) => record.caseReference === reportID);
+function loadReport(reportID: string): Report | undefined {
+    return db.prepare('SELECT * FROM reports WHERE caseReference = ?').get(reportID) as Report | undefined;
+}
 
-    if(recordIndex === -1) {
-       return false
-    }
-
-    records.splice(recordIndex, 1);
-    saveReports(records);
-    return true
+function removeReport(reportID: string): boolean {
+    const result = db.prepare('DELETE FROM reports WHERE caseReference = ?').run(reportID);
+    return result.changes > 0;
 }
 
 function updateReport(caseReference: string, changes: ReportUpdate) : Report | undefined {
-    const records = loadReports();
-    const record = records.find((record) => record.caseReference === caseReference);
-    if(!record) {
-        return undefined
+    const record = loadReport(caseReference);
+    if (!record) {
+        return undefined;
     }
 
-    Object.assign(record, changes);
-    saveReports(records);
-    return record
+    const updated = { ...record, ...changes };
+    const { submittedAt, ...params } = updated;   // leave out any keys the SQL doesn't use
+    const result = db.prepare(`
+        UPDATE reports
+        SET firstName = :firstName, lastName = :lastName, email = :email,
+            noiseType = :noiseType, howLong = :howLong, description = :description
+        WHERE caseReference = :caseReference
+    `).run(params);
+    if(result.changes === 0) {
+        return undefined;
+    }
+    return updated;
 }
+
 
 app.get('/api/health', (_req, res) => 
     {
@@ -84,9 +95,7 @@ app.post('/api/SubmitCase', (req, res) => {
         const caseReference = `NR-${randomUUID().slice(0, 8).toUpperCase()}`;
         const report = { ...parsed, caseReference, submittedAt : new Date().toISOString() };
         
-        const reports = loadReports();
-        reports.push(report)
-        saveReports(reports);
+        insertReport(report);
         
         console.log("New Report Received", report);
         res.status(201).json({ caseReference })
@@ -175,8 +184,11 @@ app.patch('/api/updateReport/:caseReference', (req, res) => {
     }
 })
 
-
 const PORT = Number(process.env.PORT ?? 3001);
+
+app.use((req, res) => {
+    res.status(404).json({message : `Route ${req.method} ${req.originalUrl} has not been found`})
+})
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
