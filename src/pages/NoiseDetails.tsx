@@ -36,7 +36,7 @@ export function NoiseDetails() {
 
             <label className="block mb-4">
               <span className="block text-sm font-medium mb-1">How Long Has It Been Happening?</span>
-              <select className="w-full border border-gray-300 rounded p-2" onChange={onHowLongChange} value={howLong} data-cy="how-long">
+              <select id="durationdropdown" className="w-full border border-gray-300 rounded p-2" onChange={onHowLongChange} value={howLong} data-cy="how-long">
                 <option value="">Choose An Option</option>
                 {DURATIONS.map((duration) => (
                   <option key={duration.value} value={duration.value}>
@@ -48,7 +48,7 @@ export function NoiseDetails() {
 
             <label className="block mb-6">                                                                     
               <span className="block text-sm font-medium mb-1">
-                <textarea className="w-full border border-gray-300 rounded p-2 h-32" value={description} onChange={onDescriptionChange} placeholder="E.g. bass music from a flat above, every night after 11pm" data-cy="description">
+                <textarea id="description" className="w-full border border-gray-300 rounded p-2 h-32" value={description} onChange={onDescriptionChange} placeholder="E.g. bass music from a flat above, every night after 11pm" data-cy="description">
                 </textarea>
               </span>
             </label>
