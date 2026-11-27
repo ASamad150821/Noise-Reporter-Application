@@ -8,3 +8,4 @@ server/*.db
 cypress/videos
 cypress/screenshots
 server/reports.e2e.db*
+*.tsbuildinfo
