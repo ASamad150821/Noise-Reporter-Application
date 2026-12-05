@@ -34,6 +34,9 @@ jobs:
         # some Linux-only optional deps, which makes npm ci fail on the runner.
         run: npm install --no-audit --no-fund
 
+      - name: Type-check (app and Cypress tests)
+        run: npm run typecheck
+
       - name: Build (tsc + vite)
         run: npm run build
 
