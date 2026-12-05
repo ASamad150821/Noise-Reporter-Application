@@ -119,7 +119,7 @@ Writing the suite exposed two bugs, both fixed: the **Back button on the noise t
 
 One GitHub Actions workflow, [`.github/workflows/ci.yml`](.github/workflows/ci.yml), runs on every push and pull request to `main`:
 
-1. **Type-check and build**: `npm run typecheck` (the app and the Cypress tests), then `npm run build`
+1. **Type-check & build**: `npm run typecheck` (the app and the Cypress tests), then `npm run build`
 2. **Cypress end-to-end tests**: `npm run test:e2e` (only if step 1 passes). Screenshots from failed tests are uploaded as an artifact.
 
 ## Tutorials: build it yourself

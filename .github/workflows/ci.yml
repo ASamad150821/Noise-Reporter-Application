@@ -17,7 +17,7 @@ concurrency:
 jobs:
   # Job 1: type-check and build the frontend.
   build:
-    name: Type-check and build
+    name: Type-check & build
     runs-on: ubuntu-latest
     steps:
       - name: Check out code

@@ -797,7 +797,7 @@ concurrency:
 jobs:
   # Job 1: type-check and build the frontend.
   build:
-    name: Type-check and build
+    name: Type-check & build
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -861,7 +861,7 @@ jobs:
 
 How it's organised:
 
-- **Job 1, "Type-check and build".** `npm run typecheck` checks the app (`tsc -b`) *and* the Cypress tests (`cypress/tsconfig.json`). Then `npm run build` makes the production bundle, which is uploaded as an artifact.
+- **Job 1, "Type-check & build".** `npm run typecheck` checks the app (`tsc -b`) *and* the Cypress tests (`cypress/tsconfig.json`). Then `npm run build` makes the production bundle, which is uploaded as an artifact.
 - **Job 2, "Cypress end-to-end tests".** `needs: build` means it only starts if job 1 passes. It runs `npm run test:e2e`, exactly what you run locally. If anything fails, the screenshots are uploaded as a downloadable artifact on the run's page.
 - `concurrency` cancels an older run when a newer commit arrives on the same branch.
 - The workflow uses `npm install` instead of `npm ci` because the lockfile was generated on macOS and lacks some Linux-only optional packages, which makes `npm ci` fail on the runner. With a lockfile generated on Linux you can switch to `npm ci`.
