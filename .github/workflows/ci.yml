@@ -17,7 +17,7 @@ concurrency:
 jobs:
   # Job 1: type-check and build the frontend.
   build:
-    name: Type-check & build
+    name: Type-check and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -33,6 +33,9 @@ jobs:
         # npm install (not npm ci): the lockfile is generated on macOS and lacks
         # some Linux-only optional deps, which makes npm ci fail on the runner.
         run: npm install --no-audit --no-fund
+
+      - name: Type-check (app and Cypress tests)
+        run: npm run typecheck
 
       - name: Build (tsc + vite)
         run: npm run build
