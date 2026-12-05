@@ -146,3 +146,7 @@ See also: [Bugs found by the tests](docs/bugs-found.md).
 | `npm run test:e2e` | Run the Cypress suite against freshly started servers |
 | `npm run cy:open` | Open the Cypress UI |
 | `npm run cy:run` | Run Cypress headlessly against servers that are already running |
+
+## Licence
+
+[MIT](LICENSE) © 2026 Mohammed Samad
